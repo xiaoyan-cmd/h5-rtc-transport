@@ -1,0 +1,44 @@
+{
+  "name": "h5-rtc-transport",
+  "version": "1.0.0",
+  "description": "Ordered WebRTC DataChannel upgrades and fallback over an existing relay",
+  "license": "MIT",
+  "engines": {
+    "node": ">=16"
+  },
+  "keywords": ["webrtc", "datachannel", "p2p", "stun", "lan", "rtc", "relay", "transport", "h5"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xiaoyan-cmd/h5-rtc-transport.git"
+  },
+  "bugs": {
+    "url": "https://github.com/xiaoyan-cmd/h5-rtc-transport/issues"
+  },
+  "homepage": "https://github.com/xiaoyan-cmd/h5-rtc-transport#readme",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs"
+    },
+    "./dist/index.umd.js": "./dist/index.umd.js"
+  },
+  "files": [
+    "dist",
+    "types",
+    "README.zh-CN.md"
+  ],
+  "scripts": {
+    "build": "rollup --config rollup.config.mjs",
+    "test": "npm run build && node test/ice.test.mjs && node test/transport.test.mjs",
+    "prepublishOnly": "npm test"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "rollup": "^3.29.5"
+  }
+}

@@ -1,0 +1,50 @@
+name: Publish to npm
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+jobs:
+  verify:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [16, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - run: npm ci
+      - run: npm test
+
+  publish:
+    needs: verify
+    permissions:
+      contents: read
+      id-token: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Upgrade npm for trusted publishing
+        run: |
+          npm install -g npm@latest
+          node -v
+          npm -v
+      - name: Check tag against package version
+        run: |
+          node -e '
+            const expected = "v" + require("./package.json").version;
+            const actual = process.env.GITHUB_REF_NAME;
+            if (actual !== expected) {
+              console.error("Expected tag %s, received %s", expected, actual);
+              process.exit(1);
+            }
+          '
+      - run: npm ci
+      - run: npm publish --access public
